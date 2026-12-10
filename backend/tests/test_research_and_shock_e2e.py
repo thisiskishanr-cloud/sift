@@ -381,3 +381,38 @@ def test_uploaded_anonymised_dataset_forecast_and_shock_differentiation(client):
     )
     assert resolved.status_code == 200
     assert 0.0 <= resolved.json()["brier_score"] <= 2.0
+
+
+def test_shock_rerun_returns_queued_when_research_is_slow(client, monkeypatch):
+    import asyncio
+    from app.services import shock_lab
+
+    client.post("/api/dataset/load-fixtures")
+    shock_res = client.post(
+        "/api/shocks/feed",
+        json={
+            "company_id": "COMP_ALPHA",
+            "headline": "Slow verification test headline",
+            "content": "Checking that slow research returns a queued status quickly instead of timing out.",
+            "source_identifier": "test_source",
+            "category": "market_news",
+            "scenario_tag": "custom",
+            "is_fixture": True,
+        },
+    )
+    assert shock_res.status_code == 200
+    feed_id = shock_res.json()["feed_id"]
+
+    async def slow_job(job_id: str) -> None:
+        await asyncio.sleep(0.25)
+
+    monkeypatch.setattr(shock_lab, "execute_research_job", slow_job)
+    monkeypatch.setattr(shock_lab, "SHOCK_RERUN_WAIT_SECONDS", 0.05)
+
+    rerun = client.post(f"/api/shocks/{feed_id}/rerun")
+    assert rerun.status_code == 200
+    payload = rerun.json()
+    assert payload["status"] == "queued"
+    assert payload["queued"] is True
+    assert payload["job_id"]
+    assert payload["feed_id"] == feed_id

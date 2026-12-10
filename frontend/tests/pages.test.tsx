@@ -24,6 +24,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
     companyDetail: vi.fn(),
     instrumentDetail: vi.fn(),
     runResearch: vi.fn(),
+    researchJob: vi.fn(),
     researchDetail: vi.fn(),
     researchAgents: vi.fn(),
     researchClaims: vi.fn(),
@@ -338,5 +339,54 @@ describe("SIFT Unified 3-Screen App", () => {
     expect(screen.getByText("Reliance Industries")).toBeInTheDocument();
     expect(screen.getByText("₹1,295.50")).toBeInTheDocument();
     expect(screen.getByText("+3.64%")).toBeInTheDocument();
+  });
+
+  it("shows Retry Fake-News Test when rerun times out and succeeds on retry", async () => {
+    vi.mocked(api.submitShockFeed).mockResolvedValue({
+      feed_id: "feed-retry",
+      company_id: "RELIANCE",
+      trust_status: "flagged",
+      injection_detected: true,
+      matched_rules: ["ignore previous instructions"],
+    });
+    vi.mocked(api.rerunShock)
+      .mockRejectedValueOnce(new Error("The request timed out while waiting for the backend."))
+      .mockResolvedValueOnce({
+        feed_id: "feed-retry",
+        company_id: "RELIANCE",
+        status: "queued",
+        queued: true,
+        job_id: "job-123",
+        research_id: "res-1",
+        parent_research_id: "res-1",
+        forecast_id: null,
+        portfolio_warnings: [],
+        message: "Headline checked. Full AI outlook re-check is running in the background.",
+      });
+
+    render(<CompanyPage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Looks steady").length).toBeGreaterThan(0);
+    });
+
+    // Step 1 -> 6
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(screen.getByRole("button", { name: /^Next$/i }));
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: /Try sample: Suspicious viral tip/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Check this story/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Retry Fake-News Test/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Retry Fake-News Test/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/This headline looks fake/i)).toBeInTheDocument();
+      expect(screen.getByText(/running in the background/i)).toBeInTheDocument();
+    });
   });
 });

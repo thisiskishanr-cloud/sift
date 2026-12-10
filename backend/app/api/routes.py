@@ -1118,8 +1118,7 @@ def submit_shock_feed(req: ShockFeedRequest):
     dependencies=[Depends(require_admin_write_access)],
 )
 async def rerun_shock_feed(feed_id: str):
-    with db_session() as conn:
-        try:
-            return await rerun_analysis_after_shock(conn, feed_id)
-        except ValueError as exc:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    try:
+        return await rerun_analysis_after_shock(None, feed_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

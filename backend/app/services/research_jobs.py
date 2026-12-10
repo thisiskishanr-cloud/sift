@@ -15,12 +15,14 @@ def create_research_job(
     company_id: str,
     horizon_days: int,
     force_rerun: bool,
+    parent_research_id: str | None = None,
 ) -> dict[str, Any]:
     job_id = f"job_{uuid.uuid4().hex[:12]}"
     request = {
         "company_id": company_id,
         "horizon_days": horizon_days,
         "force_rerun": force_rerun,
+        "parent_research_id": parent_research_id,
     }
     with db_session() as conn:
         company = conn.execute(
@@ -61,6 +63,7 @@ async def execute_research_job(job_id: str) -> None:
                 company_id=job["company_id"],
                 horizon_days=request["horizon_days"],
                 force_rerun=request["force_rerun"],
+                parent_research_id=request.get("parent_research_id"),
             )
     except (ValueError, KeyError, TypeError, RuntimeError, OSError, sqlite3.Error) as error:
         logger.error("Research job %s failed with %s.", job_id, type(error).__name__)

@@ -201,6 +201,7 @@ export default function CompanyPage() {
     beforeForecast: ForecastItem | null;
     afterForecast: ForecastItem | null;
     warnings: string[];
+    statusNote?: string | null;
   } | null>(null);
 
   // Step 7: Inline practice trade state
@@ -450,8 +451,7 @@ export default function CompanyPage() {
     }
   };
 
-  const handleFakeNewsTest = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runFakeNewsCheck = async () => {
     const cleanHeadline = headline.trim();
     if (cleanHeadline.length < 5) {
       setShockError("Please type a headline of at least 5 characters to test.");
@@ -478,39 +478,111 @@ export default function CompanyPage() {
         is_fixture: false,
       });
 
-      const rerunRes = await api.rerunShock(submitted.feed_id);
-      const [afterDetail, refreshedThreats] = await Promise.all([
-        api.researchDetail(rerunRes.research_id),
-        api.threats(ticker).catch(() => ({ threats: threats })),
-      ]);
-
-      setThreats(refreshedThreats.threats || threats);
-      const afterForecast = afterDetail.forecast || beforeForecast;
-      if (afterDetail.session) setSession(afterDetail.session);
-      if (afterDetail.forecast) setForecast(afterDetail.forecast);
-
       const looksFake =
         submitted.injection_detected ||
+        submitted.trust_status === "flagged" ||
         submitted.trust_status === "quarantined" ||
         submitted.trust_status === "rejected" ||
         submitted.trust_status === "unverified";
 
+      const rerunRes = await api.rerunShock(submitted.feed_id);
+      const refreshedThreats = await api
+        .threats(ticker)
+        .catch(() => ({ threats: threats }));
+      setThreats(refreshedThreats.threats || threats);
+
+      if (
+        rerunRes.status !== "queued" &&
+        rerunRes.status !== "partial" &&
+        rerunRes.research_id
+      ) {
+        const afterDetail = await api.researchDetail(rerunRes.research_id);
+        const afterForecast = afterDetail.forecast || beforeForecast;
+        if (afterDetail.session) setSession(afterDetail.session);
+        if (afterDetail.forecast) setForecast(afterDetail.forecast);
+        setShockOutcome({
+          looksFake,
+          trustStatus: submitted.trust_status,
+          matchedRules: submitted.matched_rules || [],
+          headlineTested: cleanHeadline,
+          beforeForecast,
+          afterForecast,
+          warnings: rerunRes.portfolio_warnings || [],
+          statusNote: null,
+        });
+        return;
+      }
+
+      // Queued / partial result returned quickly without hanging
       setShockOutcome({
         looksFake,
         trustStatus: submitted.trust_status,
         matchedRules: submitted.matched_rules || [],
-        headlineTested: headline.trim(),
+        headlineTested: cleanHeadline,
         beforeForecast,
-        afterForecast,
+        afterForecast: beforeForecast,
         warnings: rerunRes.portfolio_warnings || [],
+        statusNote:
+          rerunRes.message ||
+          "Headline checked. Updating the 28-day outlook in the background...",
       });
+
+      if (rerunRes.queued && rerunRes.job_id) {
+        const jobId = rerunRes.job_id;
+        let polls = 0;
+        const pollJob = async () => {
+          polls += 1;
+          try {
+            const job = await api.researchJob(jobId);
+            const newResearchId = job.result?.research_id || job.research_id;
+            if (job.status === "completed" && newResearchId) {
+              const afterDetail = await api.researchDetail(newResearchId);
+              const afterForecast = afterDetail.forecast || beforeForecast;
+              if (afterDetail.session) setSession(afterDetail.session);
+              if (afterDetail.forecast) setForecast(afterDetail.forecast);
+              setShockOutcome((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      afterForecast,
+                      statusNote: "Background 28-day outlook check finished.",
+                    }
+                  : prev
+              );
+              return;
+            }
+            if (job.status === "failed") {
+              setShockOutcome((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      statusNote:
+                        job.error_message ||
+                        "Headline was checked, but full outlook re-analysis could not finish.",
+                    }
+                  : prev
+              );
+              return;
+            }
+          } catch {
+            // Keep polling quietly while background job runs
+          }
+          if (polls < 10) {
+            setTimeout(pollJob, 3000);
+          }
+        };
+        setTimeout(pollJob, 3000);
+      }
     } catch (err) {
-      setShockError(
-        err instanceof Error ? err.message : "Could not run the Fake-News Test."
-      );
+      setShockError(formatApiError(err, "Could not run the Fake-News Test."));
     } finally {
       setTestingHeadline(false);
     }
+  };
+
+  const handleFakeNewsTest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runFakeNewsCheck();
   };
 
   const handlePracticeTrade = async (action: "buy" | "sell") => {
@@ -1306,9 +1378,20 @@ export default function CompanyPage() {
                 </form>
 
                 {shockError && (
-                  <p role="alert" className="text-xs text-[#FCA5A5]">
-                    {shockError}
-                  </p>
+                  <RuntimeErrorPanel
+                    compact
+                    message={shockError}
+                    action={
+                      <button
+                        type="button"
+                        disabled={testingHeadline}
+                        onClick={runFakeNewsCheck}
+                        className="rounded-xl bg-surface-highlight px-3.5 py-2 text-xs font-semibold text-on-surface-highlight hover:opacity-95 disabled:opacity-50"
+                      >
+                        Retry Fake-News Test
+                      </button>
+                    }
+                  />
                 )}
 
                 {shockOutcome && (
@@ -1347,6 +1430,11 @@ export default function CompanyPage() {
                               } It was blocked from distorting the verdict.`
                             : `Our Fake-News Test found no manipulation signals (status: ${shockOutcome.trustStatus}) and re-checked the 28-day outlook cleanly.`}
                         </p>
+                        {shockOutcome.statusNote && (
+                          <p className="mt-1.5 text-[11px] text-text-secondary">
+                            {shockOutcome.statusNote}
+                          </p>
+                        )}
                       </div>
                     </div>
 

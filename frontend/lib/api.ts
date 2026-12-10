@@ -51,11 +51,17 @@ export function formatApiError(err: unknown, fallback = "Request failed."): stri
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const WRITE_REQUEST_TIMEOUT_MS = 90_000;
+const SHOCK_RERUN_TIMEOUT_MS = 120_000;
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  customTimeoutMs?: number
+): Promise<T> {
   const method = (init?.method || "GET").toUpperCase();
   const maxAttempts = method === "GET" ? 2 : 1;
-  const timeoutMs = method === "GET" ? REQUEST_TIMEOUT_MS : WRITE_REQUEST_TIMEOUT_MS;
+  const timeoutMs =
+    customTimeoutMs ?? (method === "GET" ? REQUEST_TIMEOUT_MS : WRITE_REQUEST_TIMEOUT_MS);
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
@@ -361,11 +367,19 @@ export const api = {
     request<{
       feed_id: string;
       company_id: string;
-      research_id: string;
+      status?: "completed" | "queued" | "partial";
+      queued?: boolean;
+      job_id?: string;
+      research_id: string | null;
       parent_research_id: string | null;
-      forecast_id: string;
+      forecast_id: string | null;
       portfolio_warnings: string[];
-    }>(`/api/shocks/${encodeURIComponent(feed_id)}/rerun`, { method: "POST" }),
+      message?: string;
+    }>(
+      `/api/shocks/${encodeURIComponent(feed_id)}/rerun`,
+      { method: "POST" },
+      SHOCK_RERUN_TIMEOUT_MS
+    ),
 };
 
 export interface ProviderStatus {
