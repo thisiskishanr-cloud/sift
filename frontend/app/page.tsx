@@ -12,6 +12,7 @@ import {
   getDisplayCompanyName,
 } from "@/lib/companyData";
 import { PageFooter, TopBar } from "@/components/TopBar";
+import { RuntimeErrorPanel } from "@/components/RuntimeErrorPanel";
 
 interface CompanyRowItem {
   company_id: string;
@@ -201,11 +202,8 @@ export default function HomePage() {
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="mt-6 rounded-2xl border border-[#F87171]/40 bg-[#F87171]/10 px-4 py-3 text-sm text-[#FCA5A5]"
-          >
-            {error}
+          <div className="mt-6">
+            <RuntimeErrorPanel message={error} />
           </div>
         )}
 

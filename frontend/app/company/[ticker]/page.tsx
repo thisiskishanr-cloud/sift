@@ -41,6 +41,7 @@ import {
 } from "@/lib/companyData";
 import { SimplePriceChart } from "@/components/PriceChart";
 import { PageFooter, TopBar } from "@/components/TopBar";
+import { RuntimeErrorPanel } from "@/components/RuntimeErrorPanel";
 
 function ProofToggle({
   claim,
@@ -602,20 +603,19 @@ export default function CompanyPage() {
             </div>
           </div>
         ) : pageError ? (
-          <div
-            role="alert"
-            className="mx-auto max-w-2xl rounded-3xl border border-[#F87171]/40 bg-surface-dark p-6"
-          >
-            <h1 className="font-headline text-2xl font-bold text-pure-white">
-              Could not open {ticker}
-            </h1>
-            <p className="mt-2 text-sm text-[#FCA5A5]">{pageError}</p>
-            <Link
-              href="/"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-surface-highlight px-4 py-2 text-sm font-semibold text-on-surface-highlight"
-            >
-              Back to Home
-            </Link>
+          <div className="mx-auto max-w-2xl">
+            <RuntimeErrorPanel
+              title={`Could not open ${ticker}`}
+              message={pageError}
+              action={
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2 rounded-xl bg-surface-highlight px-4 py-2 text-sm font-semibold text-on-surface-highlight"
+                >
+                  Back to Home
+                </Link>
+              }
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)_280px] lg:items-start">
@@ -733,8 +733,8 @@ export default function CompanyPage() {
                     <span>Analysing...</span>
                   </div>
                 ) : researchError ? (
-                  <div className="max-w-sm rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 px-3 py-1.5 text-xs text-[#FCA5A5]">
-                    {researchError}
+                  <div className="w-full sm:max-w-md">
+                    <RuntimeErrorPanel compact message={researchError} />
                   </div>
                 ) : (
                   <div className="text-left sm:text-right">

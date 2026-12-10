@@ -1,6 +1,31 @@
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "http://localhost:8000";
 
+export interface RuntimeLogEntry {
+  timestamp: string;
+  method: string;
+  url: string;
+  status: number | string;
+  durationMs: number;
+  detail: string;
+}
+
+const runtimeLogs: RuntimeLogEntry[] = [];
+
+function pushRuntimeLog(entry: Omit<RuntimeLogEntry, "timestamp">) {
+  runtimeLogs.unshift({
+    ...entry,
+    timestamp: new Date().toISOString().slice(11, 19),
+  });
+  if (runtimeLogs.length > 15) {
+    runtimeLogs.length = 15;
+  }
+}
+
+export function getRuntimeLogs(): RuntimeLogEntry[] {
+  return [...runtimeLogs];
+}
+
 export class ApiError extends Error {
   status: number;
   url: string;
@@ -35,9 +60,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const fullUrl = `${API_BASE}${path}`;
+    const startedAt = Date.now();
 
     try {
-      const res = await fetch(`${API_BASE}${path}`, {
+      const res = await fetch(fullUrl, {
         ...init,
         signal: controller.signal,
         headers: {
@@ -53,12 +80,23 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
           const data = await res.json();
           if (data?.detail) detail = String(data.detail);
         } catch {
-          // ignore non-json error body
+          try {
+            const text = await res.text();
+            if (text) detail = text.slice(0, 200);
+          } catch {
+            // ignore unreadable error body
+          }
         }
+        pushRuntimeLog({
+          method,
+          url: fullUrl,
+          status: res.status,
+          durationMs: Date.now() - startedAt,
+          detail,
+        });
         if (attempt < maxAttempts && [502, 503, 504].includes(res.status)) {
           continue;
         }
-        const fullUrl = `${API_BASE}${path}`;
         console.error("[SIFT API HTTP Error]", method, fullUrl, res.status, detail);
         throw new ApiError(res.status, detail, fullUrl, `HTTP ${res.status}: ${detail}`);
       }
@@ -67,23 +105,50 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       try {
         parsed = await res.json();
       } catch {
-        throw new ApiError(502, "The backend returned invalid JSON.", `${API_BASE}${path}`);
+        pushRuntimeLog({
+          method,
+          url: fullUrl,
+          status: 502,
+          durationMs: Date.now() - startedAt,
+          detail: "The backend returned invalid JSON.",
+        });
+        throw new ApiError(502, "The backend returned invalid JSON.", fullUrl);
       }
 
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+        pushRuntimeLog({
+          method,
+          url: fullUrl,
+          status: 502,
+          durationMs: Date.now() - startedAt,
+          detail: "Unexpected non-object response shape.",
+        });
         throw new ApiError(
           502,
           "The backend returned an unexpected response shape.",
-          `${API_BASE}${path}`
+          fullUrl
         );
       }
+      pushRuntimeLog({
+        method,
+        url: fullUrl,
+        status: res.status,
+        durationMs: Date.now() - startedAt,
+        detail: "OK",
+      });
       return parsed as T;
     } catch (err) {
       if (err instanceof ApiError) {
         throw err;
       }
       if (err instanceof DOMException && err.name === "AbortError") {
-        const fullUrl = `${API_BASE}${path}`;
+        pushRuntimeLog({
+          method,
+          url: fullUrl,
+          status: "TIMEOUT",
+          durationMs: Date.now() - startedAt,
+          detail: `AbortError after ${timeoutMs}ms`,
+        });
         console.error("[SIFT API Timeout]", method, fullUrl, `${timeoutMs}ms`);
         throw new ApiError(
           0,
@@ -92,12 +157,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
           `AbortError after ${timeoutMs}ms`
         );
       }
+      const rawDetail =
+        err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      pushRuntimeLog({
+        method,
+        url: fullUrl,
+        status: "NET_ERR",
+        durationMs: Date.now() - startedAt,
+        detail: rawDetail,
+      });
       if (attempt < maxAttempts) {
         continue;
       }
-      const fullUrl = `${API_BASE}${path}`;
-      const rawDetail =
-        err instanceof Error ? `${err.name}: ${err.message}` : String(err);
       console.error("[SIFT API Network Error]", method, fullUrl, rawDetail);
       throw new ApiError(
         0,

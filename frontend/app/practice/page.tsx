@@ -3,10 +3,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
-import { api, type CompanySummary, type PortfolioSummary } from "@/lib/api";
+import { api, formatApiError, type CompanySummary, type PortfolioSummary } from "@/lib/api";
 import { formatINR } from "@/lib/format";
 import { formatPctMove, getDisplayCompanyName } from "@/lib/companyData";
 import { PageFooter, TopBar } from "@/components/TopBar";
+import { RuntimeErrorPanel } from "@/components/RuntimeErrorPanel";
 
 export default function PracticePage() {
   const [portfolio, setPortfolio] = useState<PortfolioSummary | null>(null);
@@ -28,9 +29,7 @@ export default function PracticePage() {
       setCompanies(list);
       setSelectedTicker((prev) => prev || list[0]?.company_id || "RELIANCE");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load your practice money."
-      );
+      setError(formatApiError(err, "Could not load your practice money."));
     } finally {
       setLoading(false);
     }
@@ -65,9 +64,7 @@ export default function PracticePage() {
         `${action === "buy" ? "Bought" : "Sold"} ${qty} practice shares of ${getDisplayCompanyName(selectedTicker)}.`
       );
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not complete that practice trade."
-      );
+      setError(formatApiError(err, "Could not complete that practice trade."));
     } finally {
       setSubmitting(false);
     }
@@ -236,14 +233,7 @@ export default function PracticePage() {
                   </div>
                 )}
 
-                {error && (
-                  <div
-                    role="alert"
-                    className="rounded-2xl border border-[#F87171]/40 bg-[#F87171]/10 px-4 py-3 text-sm text-[#FCA5A5]"
-                  >
-                    {error}
-                  </div>
-                )}
+                {error && <RuntimeErrorPanel compact message={error} />}
               </section>
             </div>
 
@@ -321,12 +311,9 @@ export default function PracticePage() {
             </aside>
           </div>
         ) : (
-          <div
-            role="alert"
-            className="rounded-3xl border border-[#F87171]/40 bg-surface-dark p-6 text-sm text-[#FCA5A5]"
-          >
-            {error || "Could not load your practice account."}
-          </div>
+          <RuntimeErrorPanel
+            message={error || "Could not load your practice account."}
+          />
         )}
       </main>
 
