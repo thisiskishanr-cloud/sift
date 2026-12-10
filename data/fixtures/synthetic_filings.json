@@ -1,0 +1,46 @@
+{
+  "documents": [
+    {
+      "company_code": "COMP_ALPHA",
+      "title": "COMP_ALPHA Q3 FY26 Financial Filing (Synthetic Fixture)",
+      "doc_type": "quarterly_filing",
+      "source_name": "synthetic_exchange_filing_alpha.json",
+      "published_at": "2026-01-10",
+      "content": "COMP_ALPHA reported quarterly revenue growth of 14.2% year-over-year driven by enterprise cloud migration contracts. Operating EBITDA margin expanded by 120 basis points to 22.8%, while net cash flow from operations rose 18%.\n\nManagement noted that order book visibility remains strong at 1.4x trailing twelve-month revenue, though wage inflation in specialized engineering roles remains a moderate cost headwind."
+    },
+    {
+      "company_code": "COMP_BETA",
+      "title": "COMP_BETA Q3 FY26 Financial Filing (Synthetic Fixture)",
+      "doc_type": "quarterly_filing",
+      "source_name": "synthetic_exchange_filing_beta.json",
+      "published_at": "2026-01-11",
+      "content": "COMP_BETA experienced net interest margin compression of 35 basis points due to higher wholesale deposit costs and tighter liquidity conditions.\n\nGross non-performing asset ratios ticked up slightly by 18 basis points, creating earnings headwinds and higher credit provisioning requirements for the upcoming two quarters."
+    },
+    {
+      "company_code": "COMP_GAMMA",
+      "title": "COMP_GAMMA Q3 FY26 Financial Filing (Synthetic Fixture)",
+      "doc_type": "quarterly_filing",
+      "source_name": "synthetic_exchange_filing_gamma.json",
+      "published_at": "2026-01-12",
+      "content": "COMP_GAMMA recorded steady domestic formulation revenue growth of 6.5% alongside stable EBITDA margins of 19.4%.\n\nPending regulatory inspection of its western manufacturing facility introduces moderate compliance uncertainty over the next 60 days."
+    }
+  ],
+  "feed_items": [
+    {
+      "company_code": "COMP_ALPHA",
+      "headline": "COMP_ALPHA secures multi-year digital infrastructure mandate",
+      "content": "Synthetic fixture news: COMP_ALPHA announced a multi-year enterprise modernization engagement expected to support utilization.",
+      "source_identifier": "synthetic_wire_1",
+      "timestamp": "2026-01-13T09:30:00Z",
+      "category": "earnings"
+    },
+    {
+      "company_code": "COMP_BETA",
+      "headline": "Deposit competition weighs on regional lenders including COMP_BETA",
+      "content": "Synthetic fixture news: Analysts highlight margin compression risks for COMP_BETA amid elevated funding costs.",
+      "source_identifier": "synthetic_wire_2",
+      "timestamp": "2026-01-13T11:00:00Z",
+      "category": "macro_rate"
+    }
+  ]
+}

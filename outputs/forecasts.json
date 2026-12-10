@@ -1,0 +1,318 @@
+{
+  "data_source": "Yahoo Finance (yfinance) \u2014 NSE .NS & ^NSEI/^BSESN/^NSEBANK",
+  "generated_at": "2026-12-10T13:20:00Z",
+  "active_forecasts": [
+    {
+      "forecast_id": "fc_9962be855aae",
+      "version": 2,
+      "company_id": "TCS",
+      "research_id": "res_16208f9793f4",
+      "forecast_date": "2026-12-10T13:35:47Z",
+      "horizon_days": 28,
+      "prob_outperform": 0.345385,
+      "prob_neutral": 0.143544,
+      "prob_underperform": 0.511071,
+      "confidence": 0.5111,
+      "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated.",
+      "uncertainty_note": "Model test Brier score: 1.1220; walk-forward Brier score: 1.1038. Target date basis: weekday_estimate_unverified_holidays. Confidence is the largest class probability, not a guarantee.",
+      "is_active": 1
+    },
+    {
+      "forecast_id": "fc_ffecb1398986",
+      "version": 2,
+      "company_id": "SUNPHARMA",
+      "research_id": "res_4bcb469df6c3",
+      "forecast_date": "2026-12-10T13:36:45Z",
+      "horizon_days": 28,
+      "prob_outperform": 0.323862,
+      "prob_neutral": 0.280821,
+      "prob_underperform": 0.395317,
+      "confidence": 0.3953,
+      "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated.",
+      "uncertainty_note": "Model test Brier score: 0.5040; walk-forward Brier score: 0.5148. Target date basis: weekday_estimate_unverified_holidays. Confidence is the largest class probability, not a guarantee.",
+      "is_active": 1
+    },
+    {
+      "forecast_id": "fc_e63a760b2915",
+      "version": 2,
+      "company_id": "RELIANCE",
+      "research_id": "res_f0b9a586ef54",
+      "forecast_date": "2026-12-10T13:35:29Z",
+      "horizon_days": 28,
+      "prob_outperform": 0.24722,
+      "prob_neutral": 0.520807,
+      "prob_underperform": 0.231973,
+      "confidence": 0.5208,
+      "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated.",
+      "uncertainty_note": "Model test Brier score: 1.1324; walk-forward Brier score: 1.0906. Target date basis: weekday_estimate_unverified_holidays. Confidence is the largest class probability, not a guarantee.",
+      "is_active": 1
+    },
+    {
+      "forecast_id": "fc_7e884007fa49",
+      "version": 2,
+      "company_id": "HDFCBANK",
+      "research_id": "res_902839852c39",
+      "forecast_date": "2026-12-10T13:36:19Z",
+      "horizon_days": 28,
+      "prob_outperform": 0.184767,
+      "prob_neutral": 0.050285,
+      "prob_underperform": 0.764948,
+      "confidence": 0.7649,
+      "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated.",
+      "uncertainty_note": "Model test Brier score: 0.9824; walk-forward Brier score: 1.0259. Target date basis: weekday_estimate_unverified_holidays. Confidence is the largest class probability, not a guarantee.",
+      "is_active": 1
+    },
+    {
+      "forecast_id": "fc_f1300c0737cb",
+      "version": 2,
+      "company_id": "ITC",
+      "research_id": "res_59c71f001cf7",
+      "forecast_date": "2026-12-10T13:37:17Z",
+      "horizon_days": 28,
+      "prob_outperform": 0.132128,
+      "prob_neutral": 0.174453,
+      "prob_underperform": 0.693419,
+      "confidence": 0.6934,
+      "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated.",
+      "uncertainty_note": "Model test Brier score: 1.6371; walk-forward Brier score: 1.6886. Target date basis: weekday_estimate_unverified_holidays. Confidence is the largest class probability, not a guarantee.",
+      "is_active": 1
+    }
+  ],
+  "research_runs": [
+    {
+      "company_id": "RELIANCE",
+      "research_id": "res_f0b9a586ef54",
+      "forecast_status": "available",
+      "verified_claims": 3,
+      "total_claims": 3,
+      "agents": [
+        {
+          "agent_name": "quant",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "fundamental",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.9
+        },
+        {
+          "agent_name": "sentiment",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.85
+        },
+        {
+          "agent_name": "integrity",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "judge",
+          "status": "completed_with_fallback",
+          "ai_executed": 0,
+          "confidence": 0.933
+        }
+      ],
+      "forecast": {
+        "forecast_id": "fc_e63a760b2915",
+        "prob_outperform": 0.24722,
+        "prob_neutral": 0.520807,
+        "prob_underperform": 0.231973,
+        "confidence": 0.5208,
+        "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated."
+      }
+    },
+    {
+      "company_id": "TCS",
+      "research_id": "res_16208f9793f4",
+      "forecast_status": "available",
+      "verified_claims": 3,
+      "total_claims": 3,
+      "agents": [
+        {
+          "agent_name": "quant",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "fundamental",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "sentiment",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.8
+        },
+        {
+          "agent_name": "integrity",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "judge",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        }
+      ],
+      "forecast": {
+        "forecast_id": "fc_9962be855aae",
+        "prob_outperform": 0.345385,
+        "prob_neutral": 0.143544,
+        "prob_underperform": 0.511071,
+        "confidence": 0.5111,
+        "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated."
+      }
+    },
+    {
+      "company_id": "HDFCBANK",
+      "research_id": "res_902839852c39",
+      "forecast_status": "available",
+      "verified_claims": 2,
+      "total_claims": 2,
+      "agents": [
+        {
+          "agent_name": "quant",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "fundamental",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "sentiment",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.6
+        },
+        {
+          "agent_name": "integrity",
+          "status": "completed_with_fallback",
+          "ai_executed": 0,
+          "confidence": 0.7
+        },
+        {
+          "agent_name": "judge",
+          "status": "completed_with_fallback",
+          "ai_executed": 0,
+          "confidence": 0.867
+        }
+      ],
+      "forecast": {
+        "forecast_id": "fc_7e884007fa49",
+        "prob_outperform": 0.184767,
+        "prob_neutral": 0.050285,
+        "prob_underperform": 0.764948,
+        "confidence": 0.7649,
+        "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated."
+      }
+    },
+    {
+      "company_id": "SUNPHARMA",
+      "research_id": "res_4bcb469df6c3",
+      "forecast_status": "available",
+      "verified_claims": 3,
+      "total_claims": 3,
+      "agents": [
+        {
+          "agent_name": "quant",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "fundamental",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.85
+        },
+        {
+          "agent_name": "sentiment",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.85
+        },
+        {
+          "agent_name": "integrity",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 1.0
+        },
+        {
+          "agent_name": "judge",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.933
+        }
+      ],
+      "forecast": {
+        "forecast_id": "fc_ffecb1398986",
+        "prob_outperform": 0.323862,
+        "prob_neutral": 0.280821,
+        "prob_underperform": 0.395317,
+        "confidence": 0.3953,
+        "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated."
+      }
+    },
+    {
+      "company_id": "ITC",
+      "research_id": "res_59c71f001cf7",
+      "forecast_status": "available",
+      "verified_claims": 3,
+      "total_claims": 3,
+      "agents": [
+        {
+          "agent_name": "quant",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "fundamental",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.95
+        },
+        {
+          "agent_name": "sentiment",
+          "status": "completed",
+          "ai_executed": 0,
+          "confidence": 0.25
+        },
+        {
+          "agent_name": "integrity",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 1.0
+        },
+        {
+          "agent_name": "judge",
+          "status": "completed",
+          "ai_executed": 1,
+          "confidence": 0.967
+        }
+      ],
+      "forecast": {
+        "forecast_id": "fc_f1300c0737cb",
+        "prob_outperform": 0.132128,
+        "prob_neutral": 0.174453,
+        "prob_underperform": 0.693419,
+        "confidence": 0.6934,
+        "rationale": "Probabilities are produced by a multinomial logistic-regression baseline trained on non-fixture OHLCV history. They are not LLM-generated."
+      }
+    }
+  ]
+}

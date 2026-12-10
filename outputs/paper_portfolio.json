@@ -1,0 +1,178 @@
+{
+  "account_id": "acct_default",
+  "name": "SIFT Paper Desk",
+  "initial_capital": 1000000.0,
+  "cash_balance": 251852.99,
+  "cash_weight": 0.2519,
+  "invested_value": 748147.01,
+  "total_value": 1000000.0,
+  "total_return_pct": 0.0,
+  "current_drawdown_pct": 0.0,
+  "max_drawdown_pct": 0.0,
+  "volatility_annualized": null,
+  "sharpe_ratio": null,
+  "limits": {
+    "max_position_weight": 0.25,
+    "max_sector_weight": 0.4,
+    "max_drawdown_pct": 0.15
+  },
+  "positions": [
+    {
+      "position_id": "pos_efb5aaedfd",
+      "company_id": "HDFCBANK",
+      "sector": "FINANCIAL_SERVICES",
+      "quantity": 175.0,
+      "avg_cost": 854.0,
+      "current_price": 854.0,
+      "market_value": 149450.0,
+      "unrealized_pnl": 0.0,
+      "unrealized_pnl_pct": 0.0,
+      "weight": 0.1494
+    },
+    {
+      "position_id": "pos_ead5b4d44d",
+      "company_id": "ITC",
+      "sector": "CONSUMER_DEFENSIVE",
+      "quantity": 498.0,
+      "avg_cost": 301.1,
+      "current_price": 301.1,
+      "market_value": 149947.8,
+      "unrealized_pnl": 0.0,
+      "unrealized_pnl_pct": 0.0,
+      "weight": 0.1499
+    },
+    {
+      "position_id": "pos_94b325cffd",
+      "company_id": "RELIANCE",
+      "sector": "ENERGY",
+      "quantity": 117.0,
+      "avg_cost": 1278.8,
+      "current_price": 1278.8,
+      "market_value": 149619.6,
+      "unrealized_pnl": 0.0,
+      "unrealized_pnl_pct": 0.0,
+      "weight": 0.1496
+    },
+    {
+      "position_id": "pos_863c6f9cd9",
+      "company_id": "SUNPHARMA",
+      "sector": "HEALTHCARE",
+      "quantity": 78.0,
+      "avg_cost": 1918.0,
+      "current_price": 1918.0,
+      "market_value": 149604.0,
+      "unrealized_pnl": 0.0,
+      "unrealized_pnl_pct": 0.0,
+      "weight": 0.1496
+    },
+    {
+      "position_id": "pos_4d71a33fcc",
+      "company_id": "TCS",
+      "sector": "TECHNOLOGY",
+      "quantity": 56.0,
+      "avg_cost": 2670.1001,
+      "current_price": 2670.1001,
+      "market_value": 149525.61,
+      "unrealized_pnl": 0.0,
+      "unrealized_pnl_pct": 0.0,
+      "weight": 0.1495
+    }
+  ],
+  "sector_exposure": [
+    {
+      "sector": "CONSUMER_DEFENSIVE",
+      "market_value": 149947.8,
+      "weight": 0.1499
+    },
+    {
+      "sector": "ENERGY",
+      "market_value": 149619.6,
+      "weight": 0.1496
+    },
+    {
+      "sector": "FINANCIAL_SERVICES",
+      "market_value": 149450.0,
+      "weight": 0.1494
+    },
+    {
+      "sector": "HEALTHCARE",
+      "market_value": 149604.0,
+      "weight": 0.1496
+    },
+    {
+      "sector": "TECHNOLOGY",
+      "market_value": 149525.61,
+      "weight": 0.1495
+    }
+  ],
+  "snapshots": [
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 1000000.0,
+      "invested_value": 0.0,
+      "drawdown_pct": 0.0
+    },
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 850474.39,
+      "invested_value": 149525.61,
+      "drawdown_pct": 0.0
+    },
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 700870.39,
+      "invested_value": 299129.61,
+      "drawdown_pct": 0.0
+    },
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 551250.79,
+      "invested_value": 448749.21,
+      "drawdown_pct": 0.0
+    },
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 401800.79,
+      "invested_value": 598199.21,
+      "drawdown_pct": 0.0
+    },
+    {
+      "snapshot_date": "2026-12-10T13:20:00Z",
+      "total_value": 1000000.0,
+      "cash_balance": 251852.99,
+      "invested_value": 748147.01,
+      "drawdown_pct": 0.0
+    }
+  ],
+  "warnings": [],
+  "stress_scenarios": [
+    {
+      "scenario": "Broad Market Shock (-10%)",
+      "estimated_impact": -74814.7,
+      "post_shock_value": 925185.3
+    },
+    {
+      "scenario": "Severe Market Drawdown (-20%)",
+      "estimated_impact": -149629.4,
+      "post_shock_value": 850370.6
+    },
+    {
+      "scenario": "Largest Sector Shock (-15%)",
+      "estimated_impact": -22492.17,
+      "post_shock_value": 977507.83
+    }
+  ],
+  "guardrails": {
+    "educational_only": true,
+    "paper_trading_only": true,
+    "live_brokerage_supported": false,
+    "promised_returns_prohibited": true,
+    "strict_dataset_only": false,
+    "disclosure": "Educational and research use only \u2014 not investment advice. Paper trading only; no real money, live brokerage connections, or guaranteed returns."
+  }
+}
