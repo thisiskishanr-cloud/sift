@@ -14,3 +14,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }));
+
+if (typeof window !== "undefined") {
+  window.scrollTo = vi.fn();
+}

@@ -1,3 +1,5 @@
-import CompanyAnalysisPage from "@/app/company-analysis/page";
+import { redirect } from "next/navigation";
 
-export default CompanyAnalysisPage;
+export default function DiscoverRedirect() {
+  redirect("/");
+}
