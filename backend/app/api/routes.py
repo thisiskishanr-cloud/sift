@@ -730,7 +730,7 @@ def get_company_detail(company_id: str):
             and normalized_id.replace("-", "").replace("&", "").isalnum()
         ):
             try:
-                sync_yfinance_nse([f"{normalized_id}.NS"], period="3mo", include_indices=False)
+                sync_yfinance_nse([f"{normalized_id}.NS"], period="1y", include_indices=False)
             except Exception as exc:
                 logger.warning("On-demand yfinance lookup failed for %s: %s", normalized_id, type(exc).__name__)
 

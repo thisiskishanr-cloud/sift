@@ -298,7 +298,7 @@ async def _run_research_pipeline(
     selected_model_forecast = next(
         (
             result for result in model_forecast_results
-            if result["horizon_sessions"] == selected_horizon and result["status"] == "available"
+            if result.get("horizon_sessions") == selected_horizon and result.get("status") == "available"
         ),
         None,
     )

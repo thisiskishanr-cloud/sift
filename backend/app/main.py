@@ -24,7 +24,7 @@ def _seed_default_stocks_if_empty() -> None:
             if count_row and int(count_row["cnt"]) > 0:
                 return
         logger.info("Empty database detected on startup; seeding default NSE companies via yfinance...")
-        sync_yfinance_nse(period="3mo", include_indices=True)
+        sync_yfinance_nse(period="1y", include_indices=True)
     except Exception as exc:
         logger.warning("Background startup seed skipped/failed: %s", type(exc).__name__)
 
