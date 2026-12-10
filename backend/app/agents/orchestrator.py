@@ -428,8 +428,8 @@ async def _run_research_pipeline(
             "forecast_id": forecast["forecast_id"] if forecast else None,
             "model_forecast_statuses": [
                 {
-                    "horizon_sessions": item["horizon_sessions"],
-                    "status": item["status"],
+                    "horizon_sessions": item.get("horizon_sessions"),
+                    "status": item.get("status", "unavailable"),
                     "reason": item.get("reason"),
                 }
                 for item in model_forecast_results
