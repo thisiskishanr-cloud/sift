@@ -272,21 +272,21 @@ def sync_yfinance_nse(
     normalized_tickers = [t if t.endswith((".NS", ".BO")) else f"{t}.NS" for t in target_tickers]
     retrieved_at = utc_now()
 
-    # Fetch benchmark (^NSEI) first so market_records has benchmark_close
+    # Fetch benchmark (^NSEI) first so market_records has benchmark_close (network outside DB lock)
     benchmark_by_date: dict[str, float] = {}
     indices_synced: list[str] = []
     if include_indices:
-        with db_session() as conn:
-            for yf_sym, index_code, exchange in INDIAN_INDEX_SYMBOLS:
-                try:
-                    hist = yf.Ticker(yf_sym).history(period=period, interval="1d", auto_adjust=False)
-                    if hist is None or hist.empty:
-                        hist = yf.Ticker(yf_sym).history(period="5d", interval="1d", auto_adjust=False)
-                except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
-                    logger.warning("Failed to fetch index %s via yfinance: %s", yf_sym, type(exc).__name__)
-                    continue
+        for yf_sym, index_code, exchange in INDIAN_INDEX_SYMBOLS:
+            try:
+                hist = yf.Ticker(yf_sym).history(period=period, interval="1d", auto_adjust=False)
                 if hist is None or hist.empty:
-                    continue
+                    hist = yf.Ticker(yf_sym).history(period="5d", interval="1d", auto_adjust=False)
+            except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
+                logger.warning("Failed to fetch index %s via yfinance: %s", yf_sym, type(exc).__name__)
+                continue
+            if hist is None or hist.empty:
+                continue
+            with db_session() as conn:
                 for ts, row in hist.iterrows():
                     close_val = _clean_float(row.get("Close"))
                     if close_val is None or close_val <= 0:
@@ -323,40 +323,40 @@ def sync_yfinance_nse(
                             retrieved_at,
                         ),
                     )
-                indices_synced.append(index_code)
+            indices_synced.append(index_code)
 
     synced_companies: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
     latest_data_at: str | None = None
 
-    with db_session() as conn:
-        for yf_sym in normalized_tickers:
-            symbol_base = yf_sym.rsplit(".", 1)[0]
-            try:
-                ticker = yf.Ticker(yf_sym)
-                hist = ticker.history(period=period, interval="1d", auto_adjust=False)
-                if hist is None or hist.empty:
-                    errors.append({"ticker": yf_sym, "error": "No historical bars returned."})
-                    continue
-                try:
-                    info = ticker.info or {}
-                except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
-                    logger.warning("yfinance info unavailable for %s: %s", yf_sym, type(exc).__name__)
-                    info = {}
-                try:
-                    news_items = ticker.news or []
-                except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
-                    logger.warning("yfinance news unavailable for %s: %s", yf_sym, type(exc).__name__)
-                    news_items = []
-            except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
-                errors.append({"ticker": yf_sym, "error": f"{type(exc).__name__}: {str(exc)[:120]}"})
+    for yf_sym in normalized_tickers:
+        symbol_base = yf_sym.rsplit(".", 1)[0]
+        try:
+            ticker = yf.Ticker(yf_sym)
+            hist = ticker.history(period=period, interval="1d", auto_adjust=False)
+            if hist is None or hist.empty:
+                errors.append({"ticker": yf_sym, "error": "No historical bars returned."})
                 continue
+            try:
+                info = ticker.info or {}
+            except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
+                logger.warning("yfinance info unavailable for %s: %s", yf_sym, type(exc).__name__)
+                info = {}
+            try:
+                news_items = ticker.news or []
+            except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
+                logger.warning("yfinance news unavailable for %s: %s", yf_sym, type(exc).__name__)
+                news_items = []
+        except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
+            errors.append({"ticker": yf_sym, "error": f"{type(exc).__name__}: {str(exc)[:120]}"})
+            continue
 
-            company_name = str(info.get("longName") or info.get("shortName") or f"{symbol_base} (NSE)")
-            sector = str(info.get("sector") or "UNCLASSIFIED").upper().replace(" ", "_")
-            cap_bucket = _market_cap_bucket(_clean_float(info.get("marketCap")))
-            description = str(info.get("longBusinessSummary") or f"NSE listed equity {company_name} ({yf_sym})")[:800]
+        company_name = str(info.get("longName") or info.get("shortName") or f"{symbol_base} (NSE)")
+        sector = str(info.get("sector") or "UNCLASSIFIED").upper().replace(" ", "_")
+        cap_bucket = _market_cap_bucket(_clean_float(info.get("marketCap")))
+        description = str(info.get("longBusinessSummary") or f"NSE listed equity {company_name} ({yf_sym})")[:800]
 
+        with db_session() as conn:
             instrument_id = _upsert_company_and_instrument(
                 conn,
                 symbol_base=symbol_base,
@@ -462,6 +462,7 @@ def sync_yfinance_nse(
                     }
                 )
 
+    with db_session() as conn:
         record_provider_health(
             conn,
             ProviderHealth(
