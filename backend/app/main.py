@@ -1,6 +1,7 @@
 """FastAPI application entry point for SIFT."""
 
 from contextlib import asynccontextmanager
+import threading
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,14 +11,35 @@ from app.api.routes import router
 from app.core.config import get_settings
 from app.core.logging import logger
 from app.core.version import APPLICATION_VERSION
-from app.database.connection import init_db
+from app.database.connection import db_session, init_db
 from app.security.rate_limit import RateLimitMiddleware
+from app.services.yfinance_sync import sync_yfinance_nse
+
+
+def _seed_default_stocks_if_empty() -> None:
+    """Populate default NSE companies in background when starting with an empty DB."""
+    try:
+        with db_session() as conn:
+            count_row = conn.execute("SELECT COUNT(*) AS cnt FROM companies").fetchone()
+            if count_row and int(count_row["cnt"]) > 0:
+                return
+        logger.info("Empty database detected on startup; seeding default NSE companies via yfinance...")
+        sync_yfinance_nse(period="3mo", include_indices=True)
+    except Exception as exc:
+        logger.warning("Background startup seed skipped/failed: %s", type(exc).__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    logger.info("SIFT backend initialized (env=%s)", get_settings().env)
+    settings = get_settings()
+    if settings.enable_dev_yfinance and not settings.strict_dataset_only:
+        threading.Thread(
+            target=_seed_default_stocks_if_empty,
+            name="sift-startup-seed",
+            daemon=True,
+        ).start()
+    logger.info("SIFT backend initialized (env=%s)", settings.env)
     yield
 
 

@@ -67,7 +67,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       if (attempt < maxAttempts) {
         continue;
       }
-      throw new ApiError(0, err instanceof Error ? err.message : "Network request failed.");
+      throw new ApiError(
+        0,
+        "The server is waking up or unreachable right now. Please try again in a few seconds."
+      );
     } finally {
       clearTimeout(timer);
     }

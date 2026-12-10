@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Newspaper, RefreshCw, Search, Wallet } from "lucide-react";
-import { api, type CompanyDetail, type CompanySummary } from "@/lib/api";
+import { ApiError, api, type CompanyDetail, type CompanySummary } from "@/lib/api";
 import { formatINR } from "@/lib/format";
 import {
   computePriceAndMove,
@@ -27,17 +27,34 @@ export default function HomePage() {
   const [detailsMap, setDetailsMap] = useState<Record<string, CompanyDetail>>({});
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [wakingMessage, setWakingMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attemptsRef = useRef(0);
 
-  const loadCompanies = useCallback(async () => {
-    setLoading(true);
+  const loadCompanies = useCallback(async (isRetry = false) => {
+    if (!isRetry) {
+      attemptsRef.current = 0;
+      setLoading(true);
+    }
     setError(null);
     try {
       const res = await api.companies();
       const list = res.companies || [];
       setCompanies(list);
 
+      if (list.length === 0 && attemptsRef.current < 6) {
+        attemptsRef.current += 1;
+        setWakingMessage("Loading Indian companies from Yahoo Finance...");
+        setLoading(false);
+        retryTimerRef.current = setTimeout(() => {
+          loadCompanies(true);
+        }, 3000);
+        return;
+      }
+
+      setWakingMessage(null);
       const details = await Promise.allSettled(
         list.slice(0, 12).map((c) => api.companyDetail(c.company_id))
       );
@@ -48,15 +65,30 @@ export default function HomePage() {
         }
       });
       setDetailsMap(nextMap);
+      setLoading(false);
     } catch (e) {
+      const transient =
+        (e instanceof ApiError && (e.status === 0 || e.status >= 502)) ||
+        !(e instanceof ApiError);
+      if (transient && attemptsRef.current < 6) {
+        attemptsRef.current += 1;
+        setWakingMessage("Waking up the server (first load takes ~30 seconds)...");
+        retryTimerRef.current = setTimeout(() => {
+          loadCompanies(true);
+        }, 3500);
+        return;
+      }
+      setWakingMessage(null);
       setError(e instanceof Error ? e.message : "Could not connect to the SIFT server.");
-    } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadCompanies();
+    loadCompanies(false);
+    return () => {
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    };
   }, [loadCompanies]);
 
   const rows: CompanyRowItem[] = useMemo(() => {
@@ -158,6 +190,15 @@ export default function HomePage() {
             </div>
           </form>
         </section>
+
+        {wakingMessage && (
+          <div
+            role="status"
+            className="mt-6 rounded-2xl border border-divider bg-surface-dark px-4 py-3 text-sm text-text-secondary"
+          >
+            {wakingMessage}
+          </div>
+        )}
 
         {error && (
           <div

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -16,6 +16,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
+  ApiError,
   api,
   type AgentRunFinding,
   type BrierEvaluation,
@@ -176,8 +177,11 @@ export default function CompanyPage() {
   const [brier, setBrier] = useState<BrierEvaluation | null>(null);
 
   const [loadingPage, setLoadingPage] = useState(true);
+  const [wakingMessage, setWakingMessage] = useState<string | null>(null);
   const [analysing, setAnalysing] = useState(true);
   const [pageError, setPageError] = useState<string | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wakeAttemptsRef = useRef(0);
 
   // Step 6: Inline Fake-News Test state
   const [headline, setHeadline] = useState("");
@@ -248,8 +252,12 @@ export default function CompanyPage() {
     setClaims(claimsRes.claims || []);
   }, []);
 
-  const bootstrap = useCallback(async () => {
-    setLoadingPage(true);
+  const bootstrap = useCallback(async (isRetry = false) => {
+    if (!isRetry) {
+      wakeAttemptsRef.current = 0;
+      setLoadingPage(true);
+      setWakingMessage(null);
+    }
     setAnalysing(true);
     setPageError(null);
 
@@ -262,6 +270,7 @@ export default function CompanyPage() {
         api.brierEvaluation().catch(() => null),
       ]);
 
+      setWakingMessage(null);
       setDetail(companyRes);
       setNews(newsRes.articles || []);
       setThreats(threatsRes.threats || []);
@@ -301,6 +310,20 @@ export default function CompanyPage() {
         setAnalysing(false);
       }
     } catch (err) {
+      const transient =
+        (err instanceof ApiError && (err.status === 0 || err.status >= 502)) ||
+        !(err instanceof ApiError);
+      if (transient && wakeAttemptsRef.current < 6) {
+        wakeAttemptsRef.current += 1;
+        setWakingMessage(
+          `Waking up the server and loading ${ticker} (first load takes ~30s)...`
+        );
+        retryTimerRef.current = setTimeout(() => {
+          bootstrap(true);
+        }, 3500);
+        return;
+      }
+      setWakingMessage(null);
       setPageError(err instanceof Error ? err.message : `Could not load ${ticker}.`);
       setLoadingPage(false);
       setAnalysing(false);
@@ -308,7 +331,10 @@ export default function CompanyPage() {
   }, [ticker, loadResearchArtifacts]);
 
   useEffect(() => {
-    bootstrap();
+    bootstrap(false);
+    return () => {
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    };
   }, [bootstrap]);
 
   const companyName = useMemo(
@@ -550,10 +576,20 @@ export default function CompanyPage() {
         </nav>
 
         {loadingPage ? (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)_280px]">
-            <div className="hidden h-64 animate-pulse rounded-2xl bg-surface-dark/40 lg:block" />
-            <div className="h-80 animate-pulse rounded-3xl border border-divider bg-surface-dark" />
-            <div className="h-64 animate-pulse rounded-2xl bg-surface-dark/40" />
+          <div className="space-y-4">
+            {wakingMessage && (
+              <div
+                role="status"
+                className="rounded-2xl border border-divider bg-surface-dark px-4 py-3 text-sm text-text-secondary"
+              >
+                {wakingMessage}
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)_280px]">
+              <div className="hidden h-64 animate-pulse rounded-2xl bg-surface-dark/40 lg:block" />
+              <div className="h-80 animate-pulse rounded-3xl border border-divider bg-surface-dark" />
+              <div className="h-64 animate-pulse rounded-2xl bg-surface-dark/40" />
+            </div>
           </div>
         ) : pageError ? (
           <div

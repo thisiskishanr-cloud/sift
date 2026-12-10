@@ -717,10 +717,29 @@ def list_companies(search: str | None = Query(default=None, max_length=64)):
 
 @router.get("/companies/{company_id}")
 def get_company_detail(company_id: str):
+    normalized_id = company_id.strip().upper().removesuffix(".NS").removesuffix(".BO")
     with db_session() as conn:
-        comp = conn.execute("SELECT * FROM companies WHERE company_id = ?", (company_id,)).fetchone()
+        comp = conn.execute("SELECT * FROM companies WHERE company_id = ?", (normalized_id,)).fetchone()
+
+    if not comp:
+        settings = get_settings()
+        if (
+            settings.enable_dev_yfinance
+            and not settings.strict_dataset_only
+            and normalized_id.isascii()
+            and normalized_id.replace("-", "").replace("&", "").isalnum()
+        ):
+            try:
+                sync_yfinance_nse([f"{normalized_id}.NS"], period="3mo", include_indices=False)
+            except Exception as exc:
+                logger.warning("On-demand yfinance lookup failed for %s: %s", normalized_id, type(exc).__name__)
+
+    with db_session() as conn:
+        comp = conn.execute("SELECT * FROM companies WHERE company_id = ?", (normalized_id,)).fetchone()
         if not comp:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company not found.")
+
+        company_id = normalized_id
 
         prices = [
             dict(r)
