@@ -3,10 +3,25 @@ export const API_BASE =
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  url: string;
+  rawError?: string;
+  constructor(status: number, message: string, url = "", rawError?: string) {
     super(message);
     this.status = status;
+    this.url = url;
+    this.rawError = rawError;
   }
+}
+
+export function formatApiError(err: unknown, fallback = "Request failed."): string {
+  if (err instanceof ApiError) {
+    const diag = [err.rawError, err.url].filter(Boolean).join(" @ ");
+    return diag ? `${err.message} (${diag})` : err.message;
+  }
+  if (err instanceof Error) {
+    return `${err.name}: ${err.message}`;
+  }
+  return fallback;
 }
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -43,18 +58,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         if (attempt < maxAttempts && [502, 503, 504].includes(res.status)) {
           continue;
         }
-        throw new ApiError(res.status, detail);
+        const fullUrl = `${API_BASE}${path}`;
+        console.error("[SIFT API HTTP Error]", method, fullUrl, res.status, detail);
+        throw new ApiError(res.status, detail, fullUrl, `HTTP ${res.status}: ${detail}`);
       }
 
       let parsed: unknown;
       try {
         parsed = await res.json();
       } catch {
-        throw new ApiError(502, "The backend returned invalid JSON.");
+        throw new ApiError(502, "The backend returned invalid JSON.", `${API_BASE}${path}`);
       }
 
       if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-        throw new ApiError(502, "The backend returned an unexpected response shape.");
+        throw new ApiError(
+          502,
+          "The backend returned an unexpected response shape.",
+          `${API_BASE}${path}`
+        );
       }
       return parsed as T;
     } catch (err) {
@@ -62,14 +83,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         throw err;
       }
       if (err instanceof DOMException && err.name === "AbortError") {
-        throw new ApiError(0, "The request timed out while waiting for the backend.");
+        const fullUrl = `${API_BASE}${path}`;
+        console.error("[SIFT API Timeout]", method, fullUrl, `${timeoutMs}ms`);
+        throw new ApiError(
+          0,
+          "The request timed out while waiting for the backend.",
+          fullUrl,
+          `AbortError after ${timeoutMs}ms`
+        );
       }
       if (attempt < maxAttempts) {
         continue;
       }
+      const fullUrl = `${API_BASE}${path}`;
+      const rawDetail =
+        err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      console.error("[SIFT API Network Error]", method, fullUrl, rawDetail);
       throw new ApiError(
         0,
-        "The server is waking up or unreachable right now. Please try again in a few seconds."
+        "The server is waking up or unreachable right now. Please try again in a few seconds.",
+        fullUrl,
+        rawDetail
       );
     } finally {
       clearTimeout(timer);

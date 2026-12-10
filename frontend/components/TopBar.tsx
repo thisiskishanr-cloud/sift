@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { api, type CompanySummary } from "@/lib/api";
 import { getDisplayCompanyName } from "@/lib/companyData";
+import { SiftLogo } from "@/components/SiftLogo";
 
 export function TopBar({
   searchValue,
@@ -82,8 +83,8 @@ export function TopBar({
           href="/"
           className="flex shrink-0 items-center gap-2.5 text-pure-white hover:opacity-90 transition-opacity"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-highlight text-sm font-bold text-on-surface-highlight">
-            S
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-highlight p-1.5 text-on-surface-highlight">
+            <SiftLogo className="h-full w-full" />
           </span>
           <span className="font-headline text-base font-bold tracking-tight">SIFT</span>
         </Link>

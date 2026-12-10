@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Newspaper, RefreshCw, Search, Wallet } from "lucide-react";
-import { ApiError, api, type CompanyDetail, type CompanySummary } from "@/lib/api";
+import { ApiError, api, formatApiError, type CompanyDetail, type CompanySummary } from "@/lib/api";
 import { formatINR } from "@/lib/format";
 import {
   computePriceAndMove,
@@ -79,7 +79,7 @@ export default function HomePage() {
         return;
       }
       setWakingMessage(null);
-      setError(e instanceof Error ? e.message : "Could not connect to the SIFT server.");
+      setError(formatApiError(e, "Could not connect to the SIFT server."));
       setLoading(false);
     }
   }, []);

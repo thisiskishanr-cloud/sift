@@ -18,6 +18,7 @@ import {
 import {
   ApiError,
   api,
+  formatApiError,
   type AgentRunFinding,
   type BrierEvaluation,
   type CompanyDetail,
@@ -179,6 +180,7 @@ export default function CompanyPage() {
   const [loadingPage, setLoadingPage] = useState(true);
   const [wakingMessage, setWakingMessage] = useState<string | null>(null);
   const [analysing, setAnalysing] = useState(true);
+  const [researchError, setResearchError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wakeAttemptsRef = useRef(0);
@@ -289,24 +291,32 @@ export default function CompanyPage() {
       }
 
       setLoadingPage(false);
+      setResearchError(null);
 
       // Automatically run or fetch cached research without needing a button
-      const latestCompleted = companyRes.research_sessions?.find(
-        (s) => s.status === "completed"
-      );
-      if (latestCompleted) {
-        await loadResearchArtifacts(latestCompleted.research_id);
-        setAnalysing(false);
-      } else {
-        const runRes = await api.runResearch(ticker, 28, false);
-        await loadResearchArtifacts(runRes.research_id);
-        const refreshed = await api.companyDetail(ticker).catch(() => null);
-        if (refreshed) {
-          setDetail(refreshed);
-          if (refreshed.forecasts?.length) {
-            setForecast(refreshed.forecasts[0]);
+      try {
+        const latestCompleted = companyRes.research_sessions?.find(
+          (s) => s.status === "completed"
+        );
+        if (latestCompleted) {
+          await loadResearchArtifacts(latestCompleted.research_id);
+        } else {
+          const runRes = await api.runResearch(ticker, 28, false);
+          await loadResearchArtifacts(runRes.research_id);
+          const refreshed = await api.companyDetail(ticker).catch(() => null);
+          if (refreshed) {
+            setDetail(refreshed);
+            if (refreshed.forecasts?.length) {
+              setForecast(refreshed.forecasts[0]);
+            }
           }
         }
+      } catch (researchErr) {
+        console.error("[SIFT Research Error]", researchErr);
+        setResearchError(
+          formatApiError(researchErr, `Could not finish AI analysis for ${ticker}.`)
+        );
+      } finally {
         setAnalysing(false);
       }
     } catch (err) {
@@ -324,7 +334,7 @@ export default function CompanyPage() {
         return;
       }
       setWakingMessage(null);
-      setPageError(err instanceof Error ? err.message : `Could not load ${ticker}.`);
+      setPageError(formatApiError(err, `Could not load ${ticker}.`));
       setLoadingPage(false);
       setAnalysing(false);
     }
@@ -721,6 +731,10 @@ export default function CompanyPage() {
                   <div className="inline-flex items-center gap-2 rounded-full border border-divider bg-surface-dark px-3.5 py-1.5 text-xs text-pure-white">
                     <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
                     <span>Analysing...</span>
+                  </div>
+                ) : researchError ? (
+                  <div className="max-w-sm rounded-xl border border-[#F87171]/40 bg-[#F87171]/10 px-3 py-1.5 text-xs text-[#FCA5A5]">
+                    {researchError}
                   </div>
                 ) : (
                   <div className="text-left sm:text-right">

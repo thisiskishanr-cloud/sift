@@ -15,8 +15,11 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ ticker: "RELIANCE" }),
 }));
 
-vi.mock("@/lib/api", () => ({
-  api: {
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  return {
+    ...actual,
+    api: {
     companies: vi.fn(),
     companyDetail: vi.fn(),
     instrumentDetail: vi.fn(),
@@ -34,7 +37,8 @@ vi.mock("@/lib/api", () => ({
     rerunShock: vi.fn(),
     syncYfinance: vi.fn(),
   },
-}));
+  };
+});
 
 const sampleCompanyDetail: CompanyDetail = {
   company: {

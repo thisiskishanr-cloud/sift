@@ -64,10 +64,22 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def safe_global_exception_handler(request: Request, exc: Exception):
-        logger.error("Unhandled error on %s: %s", request.url.path, type(exc).__name__)
+        logger.exception("Unhandled error on %s: %s", request.url.path, type(exc).__name__)
+        origin = request.headers.get("origin", "")
+        headers: dict[str, str] = {}
+        if origin in settings.cors_origin_list or "*" in settings.cors_origin_list:
+            headers["Access-Control-Allow-Origin"] = origin or "*"
+            headers["Access-Control-Allow-Credentials"] = "true"
+        safe_msg = str(exc).strip()[:180]
+        detail = (
+            f"Internal error ({type(exc).__name__}): {safe_msg}"
+            if safe_msg
+            else f"Internal error ({type(exc).__name__})."
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={"detail": "An internal error occurred while processing the request."},
+            content={"detail": detail},
+            headers=headers,
         )
 
     app.include_router(router)
